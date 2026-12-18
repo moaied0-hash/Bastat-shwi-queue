@@ -88,7 +88,7 @@ $("out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
 if(unsub){unsub();unsub=null}
 if(!u){$("panel").classList.add("hidden");$("loginBox").classList.remove("hidden");return}
-try{const s=await getDoc(doc(db,"staff",u.uid));if(!s.exists()){await signOut(auth);$("lerr").textContent="هذا الحساب غير مصرح له بدخول شاشة الموظفين";return}
+try{const s=await getDoc(doc(db,"staff",u.uid));if(!s.exists()){const id=u.uid;await signOut(auth);$("lerr").textContent="هذا الحساب غير مصرح له. الـ UID الخاص بحسابك: "+id;return}
 const m=await getDoc(metaRef);if(!m.exists())await setDoc(metaRef,{last:0,waiting:0})}
 catch(x){console.error(x);await signOut(auth);$("lerr").textContent="تعذر التحقق من الحساب";return}
 $("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");first=true;
