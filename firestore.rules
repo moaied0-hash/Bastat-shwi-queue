@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isStaff() {
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // وثيقة لكل موظف (تنشئها أنت يدويا من لوحة Firebase، رقم الوثيقة = UID الموظف)
+    match /staff/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // عداد الطابور: الكل يقرأ، والعميل يقدر يزيده بمقدار واحد فقط عند الحجز
+    match /meta/queue {
+      allow get: if true;
+      allow create: if isStaff();
+      allow update: if isStaff() || (
+        request.resource.data.keys().hasOnly(['last', 'waiting']) &&
+        request.resource.data.last == resource.data.last + 1 &&
+        request.resource.data.waiting == resource.data.waiting + 1
+      );
+    }
+
+    // الحجوزات: العميل ينشئ حجزا جديدا فقط ويقرأ حجزه بمعرفه العشوائي،
+    // وقائمة الحجوزات والتعديل والحذف للموظفين فقط
+    match /queue/{id} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create: if
+        request.resource.data.keys().hasOnly(['n','name','phone','size','note','status','createdAt']) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60 &&
+        request.resource.data.phone is string &&
+        request.resource.data.phone.matches('^5[0-9]{8}$') &&
+        request.resource.data.size is int &&
+        request.resource.data.size >= 1 && request.resource.data.size <= 10 &&
+        request.resource.data.note is string && request.resource.data.note.size() <= 200 &&
+        request.resource.data.status == 'waiting' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.n == getAfter(/databases/$(database)/documents/meta/queue).data.last;
+      allow update, delete: if isStaff();
+    }
+  }
+}
