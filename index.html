@@ -149,10 +149,10 @@ textarea{height:78px;resize:vertical}
 
 <script type="module">
 import { db } from "./firebase-config.js";
-import { doc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id),TK="bastat-ticket";
-let size=1,ticket=null,unsub=null;
+let size=1,ticket=null,unsubTicket=null,unsubMeta=null;
 try{ticket=JSON.parse(localStorage.getItem(TK))}catch(e){}
 
 const cntGroup=$("cntGroup");
@@ -163,7 +163,8 @@ for(let i=1;i<=10;i++){
 }
 
 function resetToEmpty(){
-  if(unsub){unsub();unsub=null}
+  if(unsubTicket){unsubTicket();unsubTicket=null}
+  if(unsubMeta){unsubMeta();unsubMeta=null}
   ticket=null;
   localStorage.removeItem(TK);
   $("bigCircle").className="big-circle empty";
@@ -222,29 +223,36 @@ $("f").addEventListener("submit",async e=>{
     ticket={id:ref.id,n,name,size,phone,status:"waiting"};
     localStorage.setItem(TK,JSON.stringify(ticket));
     updateUI();
-    listenTicket();
+    listenAll();
   }catch(x){
     console.error(x);$("err").textContent="تعذر الحجز، حاول مرة ثانية";
   }finally{$("f").querySelector(".go").disabled=false}
 });
 
-function listenTicket(){
-  if(unsub)unsub();
+function listenAll(){
+  if(unsubTicket)unsubTicket();
+  if(unsubMeta)unsubMeta();
+
   if(!ticket)return;
-  unsub=onSnapshot(doc(db,"queue",ticket.id),s=>{
-    // إذا حذف المستند نهائياً (إلغاء أو يوم جديد) -> صفر
-    if(!s.exists()){
-      resetToEmpty();
-      return;
-    }
+
+  // 1) متابعة حالة التذكرة نفسها
+  unsubTicket=onSnapshot(doc(db,"queue",ticket.id),s=>{
+    if(!s.exists()){ resetToEmpty(); return; }
     const d=s.data();
-    // إذا الموظف ضغط "تم" (status === "done") -> صفر عند العميل فوراً
-    if(d.status==="done"){
-      resetToEmpty();
-      return;
-    }
+    if(d.status==="done"){ resetToEmpty(); return; }
     ticket={...ticket,...d};
     updateUI();
+  },err=>console.error(err));
+
+  // 2) متابعة عداد الانتظار العام: إذا waiting=0 يتصفر العميل
+  const metaRef=doc(db,"meta","queue");
+  unsubMeta=onSnapshot(metaRef,s=>{
+    if(!s.exists())return;
+    const {waiting}=s.data();
+    if(waiting===0){
+      // إذا لا يوجد أحد في الانتظار -> تصفير
+      resetToEmpty();
+    }
   },err=>console.error(err));
 }
 
@@ -278,6 +286,6 @@ $("editBtn").onclick=()=>{
 };
 
 updateUI();
-if(ticket)listenTicket();
+if(ticket)listenAll();
 </script>
 </body></html>
