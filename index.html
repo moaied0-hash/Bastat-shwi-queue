@@ -18,21 +18,20 @@ body{
   background-size:44px 44px;
   display:flex;align-items:center;justify-content:center;padding:24px 14px;
 }
-.box{width:100%;max-width:460px;border:1px solid var(--ink);background:var(--panel);padding:14px;border-radius:16px}
-.logo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 4px}
-.logo img{width:clamp(80px,20vw,130px);height:auto;display:block}
-.ar{font-family:Lalezar,Cairo,sans-serif;color:var(--ink);font-size:clamp(20px,5vw,40px);line-height:1;text-align:right;margin:0}
-.en{font-family:"Baloo 2",Cairo,sans-serif;font-weight:800;color:var(--ink);font-size:clamp(15px,4vw,30px);line-height:1;text-align:left;direction:ltr;margin:0}
-.title{text-align:center;font-weight:800;line-height:1.5;padding-bottom:10px;margin:0;font-size:14px}
-hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.box{width:100%;max-width:430px;border:1px solid var(--ink);background:var(--panel);padding:16px;border-radius:16px}
+.logo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:6px 0}
+.logo img{width:clamp(75px,18vw,115px);height:auto;display:block}
+.ar{font-family:Lalezar,Cairo,sans-serif;color:var(--ink);font-size:clamp(22px,5vw,38px);line-height:1.1;text-align:right;margin:0}
+.en{font-family:"Baloo 2",Cairo,sans-serif;font-weight:800;color:var(--ink);font-size:clamp(15px,3.8vw,26px);line-height:1.1;text-align:left;direction:ltr;margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 
-/* --- الدائرة الكبيرة --- */
-.big-circle-wrap{display:flex;justify-content:center;margin:12px 0}
+/* الدائرة الكبيرة */
+.big-circle-wrap{display:flex;justify-content:center;margin:14px 0}
 .big-circle{
-  width:220px;height:220px;border-radius:50%;
+  width:230px;height:230px;border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:16px;font-weight:700;
-  box-shadow:0 0 30px rgba(0,0,0,.3);
+  transition:.3s;
 }
 .big-circle.empty{
   background:#eafff5;border:6px solid #34d399;color:#111;
@@ -40,40 +39,42 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .big-circle.waiting{
   background:#f7f1ff;border:6px solid var(--purple);color:#111;
 }
+.big-circle.called{
+  background:#fffbe6;border:6px solid #f59e0b;color:#111;
+}
 .big-circle .label{font-size:16px;font-weight:700;margin-bottom:6px;color:#222}
-.big-circle .num{font-size:76px;font-weight:900;line-height:1;color:#111}
-.big-circle .empty-text{font-size:16px;font-weight:700;color:#111;line-height:1.6}
+.big-circle .num{font-size:80px;font-weight:900;line-height:1;color:#111}
+.big-circle .empty-text{font-size:17px;font-weight:700;color:#111;line-height:1.6}
 
-/* --- شبكة المعلومات --- */
+/* شبكة المعلومات */
 .info-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;
-  margin:16px 0;color:var(--text);font-weight:700;font-size:14px;
+  display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;
+  margin:18px 0;color:var(--text);font-weight:700;font-size:14px;
 }
 .info-item{display:flex;align-items:center;justify-content:center;gap:8px;direction:rtl}
 .info-item svg{width:20px;height:20px;stroke:#d1d5db;fill:none;stroke-width:2;flex-shrink:0}
 .info-item .val{color:#f3f4f6}
 
-/* --- الأزرار --- */
+/* الأزرار */
 .btn-cyan{
   display:block;width:100%;background:var(--cyan);color:#062a2f;
   font-weight:800;font-size:18px;border:0;border-radius:10px;
   padding:14px;cursor:pointer;text-align:center;margin:10px 0;
 }
-.btn-cyan:hover{filter:brightness(1.08)}
-.action-row{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px}
+.action-row{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}
 .btn-cancel{
   background:#fff5f5;color:#ef4444;font-weight:800;font-size:15px;
   border:1px solid #fecaca;border-radius:24px;padding:10px 26px;cursor:pointer;
 }
 .btn-edit{
   width:48px;height:48px;border-radius:50%;background:#dc2626;color:#fff;
-  border:0;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  border:0;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
 }
 
-/* --- النموذج --- */
+/* النموذج */
 label,.lbl{display:block;font-weight:600;color:var(--ink-soft);margin:8px 0 4px}
 input,textarea{width:100%;font:inherit;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--ink);padding:10px;border-radius:6px}
-textarea{height:80px;resize:vertical}
+textarea{height:78px;resize:vertical}
 .row{display:flex;gap:12px}.row>div{flex:1}
 .ph{display:flex;direction:ltr;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
 .ph b{padding:10px 8px;font-weight:600;background:rgba(143,179,196,.1)}
@@ -88,20 +89,18 @@ textarea{height:80px;resize:vertical}
 </style></head><body>
 <main class="box">
 <header class="logo">
-  <h1 class="ar">بسطة شوي</h1>
+  <h1 class="ar">بسطة<br>شوي</h1>
   <img alt="شعار بسطة شوي" src="assets/man.png">
-  <p class="en">Bastat Shwi</p>
+  <p class="en">Bastat<br>Shwi</p>
 </header>
 
-<!-- شاشة العرض الحالية للعميل -->
 <section id="clientView">
   <div class="big-circle-wrap" id="circleWrap">
     <div class="big-circle empty" id="bigCircle">
-      <div class="empty-text" id="circleText">حياك لا يوجد قائمة انتظار</div>
+      <div class="empty-text">حياك لا يوجد قائمة انتظار</div>
     </div>
   </div>
 
-  <!-- معلومات الحجز (تظهر عند وجود حجز) -->
   <div id="ticketInfo" class="hidden">
     <div class="info-grid">
       <div class="info-item">
@@ -125,15 +124,14 @@ textarea{height:80px;resize:vertical}
     <button class="btn-cyan" id="cBookingBtn">حجز رقم -</button>
 
     <div class="action-row">
-      <button class="btn-cancel" id="cancelBtn">إلغاء الحجز</button>
       <button class="btn-edit" id="editBtn" title="تعديل">✎</button>
+      <button class="btn-cancel" id="cancelBtn">إلغاء الحجز</button>
     </div>
   </div>
 </section>
 
 <hr>
 
-<!-- نموذج الحجز الجديد -->
 <section id="formWrap">
   <form id="f" novalidate>
     <div class="row">
@@ -157,7 +155,6 @@ const $=id=>document.getElementById(id),TK="bastat-ticket";
 let size=1,ticket=null,unsub=null;
 try{ticket=JSON.parse(localStorage.getItem(TK))}catch(e){}
 
-// توليد أزرار العدد 1-10
 const cntGroup=$("cntGroup");
 for(let i=1;i<=10;i++){
   const b=document.createElement("button");b.type="button";b.textContent=i;b.setAttribute("aria-pressed",i===1);
@@ -165,23 +162,39 @@ for(let i=1;i<=10;i++){
   cntGroup.appendChild(b);
 }
 
+function resetToEmpty(){
+  if(unsub){unsub();unsub=null}
+  ticket=null;
+  localStorage.removeItem(TK);
+  $("bigCircle").className="big-circle empty";
+  $("bigCircle").innerHTML=`<div class="empty-text">حياك لا يوجد قائمة انتظار</div>`;
+  $("ticketInfo").classList.add("hidden");
+  $("formWrap").classList.remove("hidden");
+  $("f").reset();
+  size=1;
+  [...cntGroup.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x.textContent==="1"));
+}
+
 function updateUI(){
   if(!ticket){
-    // لا يوجد حجز -> دائرة خضراء
-    $("bigCircle").className="big-circle empty";
-    $("bigCircle").innerHTML=`<div class="empty-text">حياك لا يوجد قائمة انتظار</div>`;
-    $("ticketInfo").classList.add("hidden");
-    $("formWrap").classList.remove("hidden");
+    resetToEmpty();
     return;
   }
-  // يوجد حجز -> دائرة بنفسجية
   $("formWrap").classList.add("hidden");
   $("ticketInfo").classList.remove("hidden");
-  $("bigCircle").className="big-circle waiting";
-  $("bigCircle").innerHTML=`<div class="label">دورك الحالي</div><div class="num">${ticket.n}</div>`;
-  $("cName").textContent=ticket.name;
-  $("cSize").textContent=ticket.size;
-  $("cPhone").textContent=ticket.phone;
+
+  const circle=$("bigCircle");
+  if(ticket.status==="called"){
+    circle.className="big-circle called";
+    circle.innerHTML=`<div class="label">جا دورك!</div><div class="num">${ticket.n}</div>`;
+  }else{
+    circle.className="big-circle waiting";
+    circle.innerHTML=`<div class="label">دورك الحالي</div><div class="num">${ticket.n}</div>`;
+  }
+
+  $("cName").textContent=ticket.name||"-";
+  $("cSize").textContent=ticket.size||"-";
+  $("cPhone").textContent=ticket.phone||"-";
   $("cBookingBtn").textContent="حجز رقم "+ticket.n;
 }
 
@@ -206,7 +219,7 @@ $("f").addEventListener("submit",async e=>{
       tx.update(metaRef,{last:n,waiting:waiting+1});
       tx.set(ref,{n,name,phone,size,note,status:"waiting",createdAt:serverTimestamp()});
     });
-    ticket={id:ref.id,n,name,size,phone};
+    ticket={id:ref.id,n,name,size,phone,status:"waiting"};
     localStorage.setItem(TK,JSON.stringify(ticket));
     updateUI();
     listenTicket();
@@ -219,17 +232,20 @@ function listenTicket(){
   if(unsub)unsub();
   if(!ticket)return;
   unsub=onSnapshot(doc(db,"queue",ticket.id),s=>{
-    if(!s.exists()){clearTicket();return}
+    // إذا حذف المستند نهائياً (إلغاء أو يوم جديد) -> صفر
+    if(!s.exists()){
+      resetToEmpty();
+      return;
+    }
     const d=s.data();
+    // إذا الموظف ضغط "تم" (status === "done") -> صفر عند العميل فوراً
+    if(d.status==="done"){
+      resetToEmpty();
+      return;
+    }
     ticket={...ticket,...d};
     updateUI();
-  });
-}
-
-function clearTicket(){
-  if(unsub){unsub();unsub=null}
-  ticket=null;localStorage.removeItem(TK);
-  updateUI();
+  },err=>console.error(err));
 }
 
 $("cancelBtn").onclick=async()=>{
@@ -244,14 +260,13 @@ $("cancelBtn").onclick=async()=>{
           tx.update(metaRef,{waiting:m.data().waiting-1});
         }
       });
-      clearTicket();
+      resetToEmpty();
     }catch(e){console.error(e);alert("تعذر إلغاء الحجز")}
   }
 };
 
 $("editBtn").onclick=()=>{
   if(!ticket)return;
-  // ملء النموذج للتعديل (يمكنك تطوير الحفظ لاحقاً)
   $("name").value=ticket.name||"";
   $("phone").value=ticket.phone||"";
   $("note").value=ticket.note||"";
