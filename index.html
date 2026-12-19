@@ -148,7 +148,7 @@ textarea{height:78px;resize:vertical}
 
 <script type="module">
 import { db } from "./firebase-config.js";
-import { doc, collection, onSnapshot, query, orderBy, where, getDocs, runTransaction, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, collection, onSnapshot, query, orderBy, where, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id),TK="bastat-ticket";
 let size=1,ticket=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
@@ -286,18 +286,20 @@ function listenAll(){
 
 $("cancelBtn").onclick=async()=>{
   if(!ticket)return;
-  if(confirm("هل تريد إلغاء الحجز؟")){
-    try{
-      await deleteDoc(doc(db,"queue",ticket.id));
-      await runTransaction(db,async tx=>{
-        const metaRef=doc(db,"meta","queue");
-        const m=await tx.get(metaRef);
-        if(m.exists()&&m.data().waiting>0){
-          tx.update(metaRef,{waiting:m.data().waiting-1});
-        }
-      });
-      resetToEmpty();
-    }catch(e){console.error(e);alert("تعذر إلغاء الحجز")}
+  if(!confirm("هل تريد إلغاء الحجز؟"))return;
+  try{
+    const metaRef=doc(db,"meta","queue");
+    const queueRef=doc(db,"queue",ticket.id);
+    await runTransaction(db,async tx=>{
+      const m=await tx.get(metaRef);
+      tx.delete(queueRef);
+      if(m.exists()&&m.data().waiting>0){
+        tx.update(metaRef,{waiting:m.data().waiting-1});
+      }
+    });
+    resetToEmpty();
+  }catch(e){
+    console.error(e);alert("تعذر إلغاء الحجز");
   }
 };
 
