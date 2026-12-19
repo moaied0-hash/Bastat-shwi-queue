@@ -51,7 +51,7 @@ body::before{
 .logo-side.right{text-align:right;direction:rtl}
 .logo-side.left{text-align:left;direction:ltr}
 
-/* تمديد مضاعف للكلمات الرئيسية لتملأ المسافة حتى الشعار */
+/* تمديد مضاعف للكلمات الرئيسية */
 .logo-side.right .ar{
   font-family:Lalezar,Cairo,sans-serif;
   color:var(--neon);
@@ -59,8 +59,8 @@ body::before{
   line-height:1;
   margin:0;
   white-space:nowrap;
-  transform:scaleX(2.6);        /* تمديد مضاعف */
-  transform-origin:right center; /* يتمدد من اليمين باتجاه الشعار */
+  transform:scaleX(2.6);
+  transform-origin:right center;
   text-shadow:0 0 16px rgba(0,229,255,.9), 0 0 32px rgba(0,229,255,.45);
 }
 
@@ -72,14 +72,16 @@ body::before{
   line-height:1;
   margin:0;
   white-space:nowrap;
-  transform:scaleX(2.6);         /* تمديد مضاعف */
-  transform-origin:left center;  /* يتمدد من اليسار باتجاه الشعار */
+  transform:scaleX(2.6);
+  transform-origin:left center;
   text-shadow:0 0 16px rgba(0,229,255,.9), 0 0 32px rgba(0,229,255,.45);
 }
 
-/* الكلمات الفرعية بدون تمديد */
+/* الكلمات الفرعية */
 .logo-bar .sub-ar,
-.logo-bar .sub-en{
+.logo-bar .sub-en,
+.logo-bar .tag-ar,
+.logo-bar .tag-en{
   font-family:Cairo,sans-serif;
   font-weight:700;
   color:var(--neon);
@@ -88,6 +90,19 @@ body::before{
 }
 .logo-bar .sub-ar{font-size:clamp(11px, 1.6vw, 18px); margin-top:4px;}
 .logo-bar .sub-en{font-size:clamp(10px, 1.4vw, 16px); margin-top:4px;}
+
+.logo-bar .tag-ar{
+  font-size:clamp(10px, 1.3vw, 15px);
+  margin-top:2px;
+  opacity:.8;
+  color:#7dd3fc;
+}
+.logo-bar .tag-en{
+  font-size:clamp(9px, 1.1vw, 13px);
+  margin-top:2px;
+  opacity:.8;
+  color:#7dd3fc;
+}
 
 /* إطار مربع للشعار */
 .logo-bar .logo-square{
@@ -170,8 +185,6 @@ textarea{height:82px;resize:vertical}
 .go{display:block;width:100%;font-family:Lalezar,Cairo,sans-serif;font-size:24px;background:var(--ink);color:#0d1417;border:0;border-radius:8px;padding:13px;margin-top:8px;cursor:pointer}
 .err{color:var(--err);font-weight:600;min-height:20px;margin:6px 0}
 .hidden{display:none}
-.recover-box{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
-.recover-box button{margin-top:6px;width:100%;padding:11px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
 
 @media(max-width:600px){
   .row{flex-direction:column}
@@ -186,6 +199,7 @@ textarea{height:82px;resize:vertical}
   <div class="logo-side right">
     <h1 class="ar">بسطة شوي</h1>
     <span class="sub-ar">مأكولات شعبية</span>
+    <span class="tag-ar">مختلف عن البقية</span>
   </div>
   <div class="logo-square">
     <img alt="شعار بسطة شوي" src="assets/man.png">
@@ -193,6 +207,7 @@ textarea{height:82px;resize:vertical}
   <div class="logo-side left">
     <p class="en">Bastat Shwi</p>
     <span class="sub-en">Popular Foods</span>
+    <span class="tag-en">Different from the rest</span>
   </div>
 </header>
 
@@ -247,19 +262,12 @@ textarea{height:82px;resize:vertical}
     <p class="err" id="err"></p>
     <button class="go" type="submit">حجز</button>
   </form>
-
-  <div class="recover-box">
-    <label for="recPhone">هل لديك حجز سابق في متصفح آخر؟ أدخل رقم الهاتف لاسترجاعه:</label>
-    <div class="ph"><b>+966</b><input id="recPhone" type="tel" inputmode="numeric" placeholder="5XXXXXXXX"></div>
-    <button type="button" id="recBtn">استرجاع الحجز</button>
-    <p class="err" id="recErr"></p>
-  </div>
 </section>
 </main>
 
 <script type="module">
 import { db } from "./firebase-config.js";
-import { doc, collection, onSnapshot, query, orderBy, where, getDocs, runTransaction, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, collection, onSnapshot, query, orderBy, runTransaction, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id),TK="bastat-ticket";
 let size=1,editing=false,ticket=null,lastPos=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
@@ -352,30 +360,6 @@ $("f").addEventListener("submit",async e=>{
     console.error(x);$("err").textContent="تعذر الحفظ، حاول مرة ثانية";
   }finally{$("f").querySelector(".go").disabled=false}
 });
-
-$("recBtn").onclick=async()=>{
-  const phone=$("recPhone").value.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-  if(!/^5[0-9]{8}$/.test(phone))return $("recErr").textContent="أدخل رقم هاتف صحيح (9 أرقام يبدأ بـ 5)";
-  $("recErr").textContent="جاري البحث...";
-  try{
-    const q=query(collection(db,"queue"),where("phone","==",phone));
-    const snap=await getDocs(q);
-    const active=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="done");
-    if(!active.length){
-      $("recErr").textContent="لا يوجد حجز نشط بهذا الرقم";
-      return;
-    }
-    const found=active[active.length-1];
-    ticket=found;
-    lastPos=null;
-    localStorage.setItem(TK,JSON.stringify(ticket));
-    $("recErr").textContent="";
-    listenAll();
-  }catch(e){
-    console.error(e);
-    $("recErr").textContent="تعذر البحث، حاول مرة ثانية";
-  }
-};
 
 function listenAll(){
   if(unsubTicket){unsubTicket();unsubTicket=null}
