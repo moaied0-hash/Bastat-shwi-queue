@@ -46,22 +46,21 @@ body::before{
   flex-direction:column;
   justify-content:center;
   width:100%;
-  overflow:hidden; /* يمنع تجاوز الحافة */
+  overflow:hidden;
 }
 .logo-side.right{text-align:right;direction:rtl}
 .logo-side.left{text-align:left;direction:ltr}
 
-/* تمديد الكلمات أفقياً لتملأ المسافة حتى الشعار */
+/* تمديد مضاعف للكلمات الرئيسية لتملأ المسافة حتى الشعار */
 .logo-side.right .ar{
   font-family:Lalezar,Cairo,sans-serif;
   color:var(--neon);
-  font-size:clamp(26px, 4.2vw, 54px);
+  font-size:clamp(22px, 3.4vw, 44px);
   line-height:1;
   margin:0;
   white-space:nowrap;
-  letter-spacing:0px;
-  transform:scaleX(1.35);       /* التمديد الأفقي */
-  transform-origin:right center; /* يتمدد باتجاه الشعار من اليمين */
+  transform:scaleX(2.6);        /* تمديد مضاعف */
+  transform-origin:right center; /* يتمدد من اليمين باتجاه الشعار */
   text-shadow:0 0 16px rgba(0,229,255,.9), 0 0 32px rgba(0,229,255,.45);
 }
 
@@ -69,13 +68,12 @@ body::before{
   font-family:"Baloo 2",Cairo,sans-serif;
   font-weight:800;
   color:var(--neon);
-  font-size:clamp(18px, 3.3vw, 42px);
+  font-size:clamp(16px, 2.8vw, 36px);
   line-height:1;
   margin:0;
   white-space:nowrap;
-  letter-spacing:0px;
-  transform:scaleX(1.35);      /* التمديد الأفقي */
-  transform-origin:left center; /* يتمدد باتجاه الشعار من اليسار */
+  transform:scaleX(2.6);         /* تمديد مضاعف */
+  transform-origin:left center;  /* يتمدد من اليسار باتجاه الشعار */
   text-shadow:0 0 16px rgba(0,229,255,.9), 0 0 32px rgba(0,229,255,.45);
 }
 
@@ -179,9 +177,8 @@ textarea{height:82px;resize:vertical}
   .row{flex-direction:column}
   .box{border-radius:0;border-left:0;border-right:0;padding:14px 12px 22px}
   .logo-bar{padding:8px 8px;gap:6px}
-  /* تقليل التمديد على الجوال حتى لا يتجاوز */
-  .logo-side.right .ar{transform:scaleX(1.15);font-size:clamp(22px,6vw,34px)}
-  .logo-side.left .en{transform:scaleX(1.15);font-size:clamp(15px,4.2vw,24px)}
+  .logo-side.right .ar{transform:scaleX(1.8);font-size:clamp(18px,5vw,28px)}
+  .logo-side.left .en{transform:scaleX(1.8);font-size:clamp(13px,3.6vw,20px)}
 }
 </style></head><body>
 
