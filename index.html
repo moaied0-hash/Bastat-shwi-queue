@@ -149,10 +149,10 @@ textarea{height:78px;resize:vertical}
 
 <script type="module">
 import { db } from "./firebase-config.js";
-import { doc, collection, onSnapshot, runTransaction, serverTimestamp, deleteDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, collection, onSnapshot, query, orderBy, runTransaction, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id),TK="bastat-ticket";
-let size=1,ticket=null,unsubTicket=null,unsubMeta=null;
+let size=1,ticket=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
 try{ticket=JSON.parse(localStorage.getItem(TK))}catch(e){}
 
 const cntGroup=$("cntGroup");
@@ -164,6 +164,7 @@ for(let i=1;i<=10;i++){
 
 function resetToEmpty(){
   if(unsubTicket){unsubTicket();unsubTicket=null}
+  if(unsubQueue){unsubQueue();unsubQueue=null}
   if(unsubMeta){unsubMeta();unsubMeta=null}
   ticket=null;
   localStorage.removeItem(TK);
@@ -176,7 +177,7 @@ function resetToEmpty(){
   [...cntGroup.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x.textContent==="1"));
 }
 
-function updateUI(){
+function updateUI(position){
   if(!ticket){
     resetToEmpty();
     return;
@@ -185,12 +186,14 @@ function updateUI(){
   $("ticketInfo").classList.remove("hidden");
 
   const circle=$("bigCircle");
+  const displayNum = position ?? "-";
+
   if(ticket.status==="called"){
     circle.className="big-circle called";
     circle.innerHTML=`<div class="label">جا دورك!</div><div class="num">${ticket.n}</div>`;
   }else{
     circle.className="big-circle waiting";
-    circle.innerHTML=`<div class="label">دورك الحالي</div><div class="num">${ticket.n}</div>`;
+    circle.innerHTML=`<div class="label">دورك الحالي</div><div class="num">${displayNum}</div>`;
   }
 
   $("cName").textContent=ticket.name||"-";
@@ -220,9 +223,8 @@ $("f").addEventListener("submit",async e=>{
       tx.update(metaRef,{last:n,waiting:waiting+1});
       tx.set(ref,{n,name,phone,size,note,status:"waiting",createdAt:serverTimestamp()});
     });
-    ticket={id:ref.id,n,name,size,phone,status:"waiting"};
+    ticket={id:ref.id,n,name,size,phone,note,status:"waiting"};
     localStorage.setItem(TK,JSON.stringify(ticket));
-    updateUI();
     listenAll();
   }catch(x){
     console.error(x);$("err").textContent="تعذر الحجز، حاول مرة ثانية";
@@ -230,9 +232,9 @@ $("f").addEventListener("submit",async e=>{
 });
 
 function listenAll(){
-  if(unsubTicket)unsubTicket();
-  if(unsubMeta)unsubMeta();
-
+  if(unsubTicket){unsubTicket();unsubTicket=null}
+  if(unsubQueue){unsubQueue();unsubQueue=null}
+  if(unsubMeta){unsubMeta();unsubMeta=null}
   if(!ticket)return;
 
   // 1) متابعة حالة التذكرة نفسها
@@ -241,16 +243,29 @@ function listenAll(){
     const d=s.data();
     if(d.status==="done"){ resetToEmpty(); return; }
     ticket={...ticket,...d};
-    updateUI();
   },err=>console.error(err));
 
-  // 2) متابعة عداد الانتظار العام: إذا waiting=0 يتصفر العميل
-  const metaRef=doc(db,"meta","queue");
-  unsubMeta=onSnapshot(metaRef,s=>{
+  // 2) متابعة الطابور بالكامل لحساب الترتيب الحي
+  unsubQueue=onSnapshot(query(collection(db,"queue"),orderBy("n")),snap=>{
+    const active = snap.docs
+      .map(d=>({id:d.id,...d.data()}))
+      .filter(x=>x.status!=="done");
+
+    const idx = active.findIndex(x=>x.id===ticket.id);
+    if(idx === -1){
+      resetToEmpty();
+      return;
+    }
+    const myData = active[idx];
+    ticket={...ticket,...myData};
+    const waitingBeforeMe = active.slice(0, idx).filter(x=>x.status!=="done").length;
+    updateUI(waitingBeforeMe + 1);
+  },err=>console.error(err));
+
+  // 3) متابعة العداد العام
+  unsubMeta=onSnapshot(doc(db,"meta","queue"),s=>{
     if(!s.exists())return;
-    const {waiting}=s.data();
-    if(waiting===0){
-      // إذا لا يوجد أحد في الانتظار -> تصفير
+    if(s.data().waiting === 0 && ticket && ticket.status !== "called"){
       resetToEmpty();
     }
   },err=>console.error(err));
