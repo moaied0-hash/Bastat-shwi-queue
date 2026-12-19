@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>تسجيل بالطابور - بسطة شوي</title>
+<title>شاشة الموظفين - بسطة شوي</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Baloo+2:wght@800&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +81,14 @@ import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https:/
 const $=id=>document.getElementById(id),metaRef=doc(db,"meta","queue");
 document.getElementById("lang").remove();
 let unsub=null,first=true,ctx=null;
-function beep(){try{ctx=ctx||new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(ctx.currentTime+.25)}catch(e){}}
+function beep(){try{ctx=ctx||new AudioContext();if(ctx.state==="suspended")ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(ctx.currentTime+.25)}catch(e){}}
+
+let audioUnlocked=false;
+function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;try{ctx=ctx||new AudioContext();if(ctx.state==="suspended")ctx.resume();}catch(e){}window.removeEventListener("click",unlockAudio);window.removeEventListener("touchstart",unlockAudio);window.removeEventListener("keydown",unlockAudio);}
+window.addEventListener("click",unlockAudio);
+window.addEventListener("touchstart",unlockAudio);
+window.addEventListener("keydown",unlockAudio);
+
 $("lf").addEventListener("submit",async e=>{e.preventDefault();$("lerr").textContent="";beep();
 try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(x){$("lerr").textContent="البريد أو كلمة المرور غير صحيحة"}});
 $("out").onclick=()=>signOut(auth);
@@ -99,7 +106,8 @@ const rows=docs.filter(d=>d.data().status!=="done");$("cnt").textContent="الم
 if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent="ما فيه أحد في الطابور";box.appendChild(p);return}
 rows.forEach(d=>{const b=d.data(),r=document.createElement("div");r.className="rowq"+(b.status==="called"?" called":"");
 const n=document.createElement("div");n.className="nn";n.textContent=b.n;
-const m=document.createElement("div"),a=document.createElement("b");a.textContent=b.name+" · "+b.size;
+const m=document.createElement("div"),a=document.createElement("b");
+a.textContent=b.name+" · "+(b.size??"-"); // عرض العدد بشكل صريح
 const sm=document.createElement("small"),tm=b.createdAt&&b.createdAt.toDate?b.createdAt.toDate().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"}):"";
 sm.textContent="0"+b.phone+(tm?" · "+tm:"")+(b.note?" · "+b.note:"");m.append(a,sm);
 if(b.status==="called"){const g=document.createElement("span");g.className="badge";g.textContent="تم النداء";m.appendChild(g)}
