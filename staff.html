@@ -1,335 +1,127 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<title>تسجيل بالطابور - بسطة شوي</title>
+<title>شاشة الموظفين - بسطة شوي</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Baloo+2:wght@800&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0d0d0d;--ink:#8fb3c4;--ink-soft:#b6cdd8;--line:#4a6877;
-  --panel:rgba(13,13,13,.82);--text:#f2f6f8;--err:#ff8a7a;
-  --purple:#c084fc;--green:#4ade80;--cyan:#00e5ff;
-  color-scheme:dark;
-}
+:root{--bg:#0d0d0d;--ink:#8fb3c4;--ink-soft:#b6cdd8;--line:#4a6877;--panel:rgba(13,13,13,.82);--text:#f2f6f8;--err:#ff8a7a;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;font-family:Cairo,Tahoma,sans-serif;color:var(--text);
-  background-color:#0d0d0d;
-  background-image:linear-gradient(rgba(143,179,196,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(143,179,196,.07) 2px,transparent 2px);
-  background-size:44px 44px;
-  display:flex;align-items:center;justify-content:center;padding:24px 14px;
-}
-.box{width:100%;max-width:430px;border:1px solid var(--ink);background:var(--panel);padding:16px;border-radius:16px}
-.logo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:6px 0}
-.logo img{width:clamp(75px,18vw,115px);height:auto;display:block}
-.ar{font-family:Lalezar,Cairo,sans-serif;color:var(--ink);font-size:clamp(22px,5vw,38px);line-height:1.1;text-align:right;margin:0}
-.en{font-family:"Baloo 2",Cairo,sans-serif;font-weight:800;color:var(--ink);font-size:clamp(15px,3.8vw,26px);line-height:1.1;text-align:left;direction:ltr;margin:0}
-hr{border:0;border-top:1px solid var(--line);margin:14px 0}
-
-.big-circle-wrap{display:flex;justify-content:center;margin:14px 0}
-.big-circle{
-  width:230px;height:230px;border-radius:50%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:16px;font-weight:700;
-  transition:.3s;
-}
-.big-circle.empty{background:#eafff5;border:6px solid #34d399;color:#111;}
-.big-circle.waiting{background:#f7f1ff;border:6px solid var(--purple);color:#111;}
-.big-circle.called{background:#fffbe6;border:6px solid #f59e0b;color:#111;}
-.big-circle .label{font-size:16px;font-weight:700;margin-bottom:6px;color:#222}
-.big-circle .num{font-size:80px;font-weight:900;line-height:1;color:#111}
-.big-circle .empty-text{font-size:17px;font-weight:700;color:#111;line-height:1.6}
-
-.info-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;
-  margin:18px 0;color:var(--text);font-weight:700;font-size:14px;
-}
-.info-item{display:flex;align-items:center;justify-content:center;gap:8px;direction:rtl}
-.info-item svg{width:20px;height:20px;stroke:#d1d5db;fill:none;stroke-width:2;flex-shrink:0}
-.info-item .val{color:#f3f4f6}
-
-.btn-cyan{
-  display:block;width:100%;background:var(--cyan);color:#062a2f;
-  font-weight:800;font-size:18px;border:0;border-radius:10px;
-  padding:14px;cursor:pointer;text-align:center;margin:10px 0;
-}
-.action-row{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}
-.btn-cancel{
-  background:#fff5f5;color:#ef4444;font-weight:800;font-size:15px;
-  border:1px solid #fecaca;border-radius:24px;padding:10px 26px;cursor:pointer;
-}
-.btn-edit{
-  width:48px;height:48px;border-radius:50%;background:#dc2626;color:#fff;
-  border:0;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-}
-
-label,.lbl{display:block;font-weight:600;color:var(--ink-soft);margin:8px 0 4px}
-input,textarea{width:100%;font:inherit;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--ink);padding:10px;border-radius:6px}
-textarea{height:78px;resize:vertical}
-.row{display:flex;gap:12px}.row>div{flex:1}
-.ph{display:flex;direction:ltr;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
-.ph b{padding:10px 8px;font-weight:600;background:rgba(143,179,196,.1)}
-.ph input{border:0;border-radius:0}
-.cnt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.cnt button{width:36px;height:36px;border:1px solid var(--ink);background:transparent;color:var(--text);font:inherit;font-weight:800;cursor:pointer;border-radius:6px}
+body{margin:0;min-height:100vh;font-family:Cairo,Tahoma,sans-serif;color:var(--text);background-color:var(--bg);
+background-image:linear-gradient(rgba(143,179,196,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(143,179,196,.07) 2px,transparent 2px);background-size:44px 44px;
+display:flex;align-items:center;justify-content:center;padding:24px 14px}
+.box{width:100%;max-width:860px;border:1px solid var(--ink);background:var(--panel);padding:10px 14px 18px}
+.lang{display:block;background:none;border:0;color:var(--ink-soft);font:inherit;font-weight:600;padding:2px 0;cursor:pointer;text-align:left;direction:ltr;width:100%}
+.logo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 4px}
+.logo img{width:clamp(90px,22vw,150px);height:auto;display:block}
+.ar{font-family:Lalezar,Cairo,sans-serif;color:var(--ink);font-size:clamp(22px,6vw,54px);line-height:1;text-align:right;margin:0;white-space:nowrap}
+.en{font-family:"Baloo 2",Cairo,sans-serif;font-weight:800;color:var(--ink);font-size:clamp(17px,4.6vw,40px);line-height:1;text-align:left;direction:ltr;margin:0;white-space:nowrap}
+.tag{font-family:Lalezar,Cairo,sans-serif;color:var(--ink);text-align:center;font-size:clamp(22px,5vw,32px);margin:6px 0 10px}
+.title{text-align:center;font-weight:800;line-height:1.5;padding-bottom:10px;margin:0}
+hr{border:0;border-top:1px solid var(--ink);margin:0}
+.circle{width:200px;height:200px;border-radius:50%;margin:8px auto;background:#eef4f7;border:4px solid var(--ink);color:#0d1417;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.circle span{font-size:15px}.circle b{font-size:56px;line-height:1.1}
+.login{margin:12px 0 4px;font-weight:600;color:var(--ink-soft)}.login a{color:var(--text);font-weight:800;cursor:pointer}
+.row{display:flex;gap:16px;padding-bottom:14px}.row>div{flex:1}
+label,.lbl{display:block;font-weight:600;color:var(--ink-soft);margin:6px 0}
+input,textarea{width:100%;font:inherit;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--ink);padding:9px 10px;border-radius:2px}
+textarea{height:86px;resize:vertical}
+.ph{display:flex;direction:ltr;border:1px solid var(--ink)}.ph b{padding:9px 6px 9px 8px;font-weight:600}.ph input{border:0;padding-left:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.cnt{display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}.cnt .lbl{margin:0 0 0 6px}
+.cnt button{width:35px;height:35px;border:1px solid var(--ink);background:transparent;color:var(--text);font:inherit;font-weight:800;cursor:pointer}
 .cnt button[aria-pressed=true]{background:var(--ink);color:#0d1417}
-.go{display:block;width:100%;font-family:Lalezar,Cairo,sans-serif;font-size:22px;background:var(--ink);color:#0d1417;border:0;border-radius:8px;padding:12px;margin-top:8px;cursor:pointer}
-.err{color:var(--err);font-weight:600;min-height:20px;margin:6px 0}
+.err{color:var(--err);font-weight:600;min-height:22px;margin:8px 0 0}
+.go{display:block;width:200px;font-family:Lalezar,Cairo,sans-serif;font-size:22px;background:var(--ink);color:#0d1417;border:0;border-radius:8px;padding:10px;margin:6px 0 0;cursor:pointer}
+.terms{margin:14px 0 0;color:var(--ink-soft)}.terms a{color:var(--text);font-weight:800;text-decoration:underline}
+.done{text-align:center;padding:16px 0}.done .n{font-family:Lalezar,sans-serif;font-size:72px;color:var(--ink);line-height:1}
 .hidden{display:none}
-.recover-box{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
-.recover-box button{margin-top:6px;width:100%;padding:10px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
-@media(max-width:560px){.row{flex-direction:column}.big-circle{width:190px;height:190px}.big-circle .num{font-size:64px}}
+@media(max-width:560px){.row{flex-direction:column;gap:0}.go{width:100%}}
+.title span{display:block}
+.rowq{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rowq .nn{font-family:Lalezar,sans-serif;font-size:34px;color:var(--ink);min-width:44px;text-align:center}
+.rowq small{color:var(--ink-soft);display:block}.rowq .act{display:flex;gap:8px}
+.mini{font:inherit;font-weight:800;border:1px solid var(--ink);background:transparent;color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;text-decoration:none;font-size:14px}
+.mini.p{background:var(--ink);color:#0d1417}
+.empty{text-align:center;color:var(--ink-soft);padding:24px 0}
+.foot{display:flex;justify-content:space-between;margin-top:14px}.foot .mini{border-color:var(--line);color:var(--ink-soft)}
+@media(max-width:560px){.rowq{grid-template-columns:auto 1fr}.rowq .act{grid-column:1/-1}}
+.stat{font-weight:800;color:var(--ink);font-size:20px;margin:4px 0 12px}.stat.on{color:#0d1417;background:var(--ink);padding:10px;border-radius:8px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0}
+.rowq.called{background:rgba(143,179,196,.12)}.badge{font-size:13px;color:var(--ink);font-weight:800}
+.login-box{max-width:380px;margin:0 auto;padding:14px 0}.login-box .go{width:100%;margin-top:8px}
 </style></head><body>
 <main class="box">
+<button class="lang" id="lang" type="button">English</button>
 <header class="logo">
-  <h1 class="ar">بسطة<br>شوي</h1>
-  <img alt="شعار بسطة شوي" src="assets/man.png">
-  <p class="en">Bastat<br>Shwi</p>
+<h1 class="ar">بسطة شوي</h1>
+<img alt="شعار بسطة شوي" src="assets/man.png">
+<p class="en">Bastat Shwi</p>
 </header>
-
-<section id="clientView">
-  <div class="big-circle-wrap" id="circleWrap">
-    <div class="big-circle empty" id="bigCircle">
-      <div class="empty-text">حياك لا يوجد قائمة انتظار</div>
-    </div>
-  </div>
-
-  <div id="ticketInfo" class="hidden">
-    <div class="info-grid">
-      <div class="info-item">
-        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-        <span class="val" id="cName">-</span>
-      </div>
-      <div class="info-item">
-        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-        <span class="val" id="cSize">-</span>
-      </div>
-      <div class="info-item">
-        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-        <span class="val">الصالة الداخلية</span>
-      </div>
-      <div class="info-item">
-        <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-        <span class="val" id="cPhone">-</span>
-      </div>
-    </div>
-
-    <button class="btn-cyan" id="cBookingBtn">حجز رقم -</button>
-
-    <div class="action-row">
-      <button class="btn-edit" id="editBtn" title="تعديل">✎</button>
-      <button class="btn-cancel" id="cancelBtn">إلغاء الحجز</button>
-    </div>
-  </div>
-</section>
-
+<p class="title"><span>شاشة الموظفين</span><span>بسطة شوي - Bastat Shwi</span></p>
 <hr>
-
-<section id="formWrap">
-  <form id="f" novalidate>
-    <div class="row">
-      <div><label for="name">الاسم</label><input id="name" autocomplete="name"></div>
-      <div><label for="phone">رقم الهاتف</label><div class="ph"><b>+966</b><input id="phone" type="tel" inputmode="numeric" placeholder="55XXXXXXX"></div></div>
-    </div>
-    <label>العدد :</label>
-    <div class="cnt" id="cntGroup"></div>
-    <label for="note">ملاحظة</label><textarea id="note" maxlength="200"></textarea>
-    <p class="err" id="err"></p>
-    <button class="go" type="submit">حجز</button>
-  </form>
-
-  <div class="recover-box">
-    <label for="recPhone">هل لديك حجز سابق في متصفح آخر؟ أدخل رقم الهاتف لاسترجاعه:</label>
-    <div class="ph"><b>+966</b><input id="recPhone" type="tel" inputmode="numeric" placeholder="5XXXXXXXX"></div>
-    <button type="button" id="recBtn">استرجاع الحجز</button>
-    <p class="err" id="recErr"></p>
-  </div>
+<section id="loginBox" class="login-box">
+<form id="lf" novalidate>
+<label for="em">البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" style="direction:ltr">
+<label for="pw" style="margin-top:10px">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" style="direction:ltr">
+<p class="err" id="lerr" role="alert"></p>
+<button class="go" type="submit">دخول</button>
+</form>
+</section>
+<section id="panel" class="hidden">
+<div class="bar"><b id="cnt">الموجودين: 0</b><span><button class="mini" id="reset" type="button">يوم جديد (تفريغ)</button> <button class="mini" id="out" type="button">خروج</button></span></div>
+<div id="list"></div>
 </section>
 </main>
-
 <script type="module">
-import { db } from "./firebase-config.js";
-import { doc, collection, onSnapshot, query, orderBy, where, getDocs, runTransaction, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { db, auth } from "./firebase-config.js";
+import { doc, collection, query, orderBy, onSnapshot, getDoc, setDoc, getDocs, updateDoc, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const $=id=>document.getElementById(id),metaRef=doc(db,"meta","queue");
+document.getElementById("lang").remove();
+let unsub=null,first=true,ctx=null;
+function beep(){try{ctx=ctx||new AudioContext();if(ctx.state==="suspended")ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(ctx.currentTime+.25)}catch(e){}}
 
-const $=id=>document.getElementById(id),TK="bastat-ticket";
-let size=1,editing=false,ticket=null,lastPos=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
-try{ticket=JSON.parse(localStorage.getItem(TK))}catch(e){}
+let audioUnlocked=false;
+function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;try{ctx=ctx||new AudioContext();if(ctx.state==="suspended")ctx.resume();}catch(e){}window.removeEventListener("click",unlockAudio);window.removeEventListener("touchstart",unlockAudio);window.removeEventListener("keydown",unlockAudio);}
+window.addEventListener("click",unlockAudio);
+window.addEventListener("touchstart",unlockAudio);
+window.addEventListener("keydown",unlockAudio);
 
-const cntGroup=$("cntGroup");
-for(let i=1;i<=10;i++){
-  const b=document.createElement("button");b.type="button";b.textContent=i;b.setAttribute("aria-pressed",i===1);
-  b.onclick=()=>{size=i;[...cntGroup.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x===b))};
-  cntGroup.appendChild(b);
-}
-
-function resetToEmpty(){
-  if(unsubTicket){unsubTicket();unsubTicket=null}
-  if(unsubQueue){unsubQueue();unsubQueue=null}
-  if(unsubMeta){unsubMeta();unsubMeta=null}
-  ticket=null; editing=false; lastPos=null;
-  localStorage.removeItem(TK);
-  $("bigCircle").className="big-circle empty";
-  $("bigCircle").innerHTML=`<div class="empty-text">حياك لا يوجد قائمة انتظار</div>`;
-  $("ticketInfo").classList.add("hidden");
-  $("formWrap").classList.remove("hidden");
-  $("f").reset();
-  $("f").querySelector(".go").textContent="حجز";
-  size=1;
-  [...cntGroup.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x.textContent==="1"));
-}
-
-function updateUI(position){
-  if(!ticket){
-    resetToEmpty();
-    return;
-  }
-  if(position!==undefined && position!==null) lastPos=position;
-  const displayNum = lastPos ?? ticket.n ?? "-";
-
-  $("formWrap").classList.add("hidden");
-  $("ticketInfo").classList.remove("hidden");
-
-  const circle=$("bigCircle");
-  if(ticket.status==="called"){
-    circle.className="big-circle called";
-    circle.innerHTML=`<div class="label">جا دورك!</div><div class="num">${ticket.n}</div>`;
-  }else{
-    circle.className="big-circle waiting";
-    circle.innerHTML=`<div class="label">دورك الحالي</div><div class="num">${displayNum}</div>`;
-  }
-
-  $("cName").textContent=ticket.name||"-";
-  $("cSize").textContent=ticket.size||"-";
-  $("cPhone").textContent=ticket.phone||"-";
-  $("cBookingBtn").textContent="حجز رقم "+ticket.n;
-}
-
-$("f").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const name=$("name").value.trim();
-  const phone=$("phone").value.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-  const note=$("note").value.trim();
-  if(name.length<2)return $("err").textContent="اكتب اسمك";
-  if(!/^5[0-9]{8}$/.test(phone))return $("err").textContent="رقم الهاتف لازم يتكون من 9 أرقام ويبدأ بـ 5";
-  $("err").textContent="";$("f").querySelector(".go").disabled=true;
-
-  try{
-    if(editing && ticket){
-      await updateDoc(doc(db,"queue",ticket.id),{name,phone,size,note});
-      ticket={...ticket,name,phone,size,note};
-      localStorage.setItem(TK,JSON.stringify(ticket));
-      editing=false;
-      $("f").querySelector(".go").textContent="حجز";
-      updateUI(lastPos);
-    }else{
-      const metaRef=doc(db,"meta","queue");
-      const ref=doc(collection(db,"queue"));
-      let n;
-      await runTransaction(db,async tx=>{
-        const m=await tx.get(metaRef);
-        if(!m.exists())throw new Error("nometa");
-        const {last,waiting}=m.data();
-        n=last+1;
-        tx.update(metaRef,{last:n,waiting:waiting+1});
-        tx.set(ref,{n,name,phone,size,note,status:"waiting",createdAt:serverTimestamp()});
-      });
-      ticket={id:ref.id,n,name,size,phone,note,status:"waiting"};
-      lastPos=null;
-      localStorage.setItem(TK,JSON.stringify(ticket));
-      listenAll();
-    }
-  }catch(x){
-    console.error(x);$("err").textContent="تعذر الحفظ، حاول مرة ثانية";
-  }finally{$("f").querySelector(".go").disabled=false}
-});
-
-$("recBtn").onclick=async()=>{
-  const phone=$("recPhone").value.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-  if(!/^5[0-9]{8}$/.test(phone))return $("recErr").textContent="أدخل رقم هاتف صحيح (9 أرقام يبدأ بـ 5)";
-  $("recErr").textContent="جاري البحث...";
-  try{
-    const q=query(collection(db,"queue"),where("phone","==",phone));
-    const snap=await getDocs(q);
-    const active=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="done");
-    if(!active.length){
-      $("recErr").textContent="لا يوجد حجز نشط بهذا الرقم";
-      return;
-    }
-    const found=active[active.length-1];
-    ticket=found;
-    lastPos=null;
-    localStorage.setItem(TK,JSON.stringify(ticket));
-    $("recErr").textContent="";
-    listenAll();
-  }catch(e){
-    console.error(e);
-    $("recErr").textContent="تعذر البحث، حاول مرة ثانية";
-  }
-};
-
-function listenAll(){
-  if(unsubTicket){unsubTicket();unsubTicket=null}
-  if(unsubQueue){unsubQueue();unsubQueue=null}
-  if(unsubMeta){unsubMeta();unsubMeta=null}
-  if(!ticket)return;
-
-  unsubTicket=onSnapshot(doc(db,"queue",ticket.id),s=>{
-    if(!s.exists()){ resetToEmpty(); return; }
-    const d=s.data();
-    if(d.status==="done"){ resetToEmpty(); return; }
-    ticket={...ticket,...d};
-  },err=>console.error(err));
-
-  unsubQueue=onSnapshot(query(collection(db,"queue"),orderBy("n")),snap=>{
-    const active=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="done");
-    const idx=active.findIndex(x=>x.id===ticket.id);
-    if(idx===-1){ resetToEmpty(); return; }
-    const myData=active[idx];
-    ticket={...ticket,...myData};
-    const waitingBeforeMe=active.slice(0,idx).filter(x=>x.status!=="done").length;
-    updateUI(waitingBeforeMe+1);
-  },err=>console.error(err));
-
-  unsubMeta=onSnapshot(doc(db,"meta","queue"),s=>{
-    if(!s.exists())return;
-    if(s.data().waiting===0 && ticket && ticket.status!=="called"){
-      resetToEmpty();
-    }
-  },err=>console.error(err));
-}
-
-$("cancelBtn").onclick=async()=>{
-  if(!ticket)return;
-  if(!confirm("هل تريد إلغاء الحجز؟"))return;
-  try{
-    const metaRef=doc(db,"meta","queue");
-    const queueRef=doc(db,"queue",ticket.id);
-    await runTransaction(db,async tx=>{
-      const m=await tx.get(metaRef);
-      tx.delete(queueRef);
-      if(m.exists()&&m.data().waiting>0){
-        tx.update(metaRef,{waiting:m.data().waiting-1});
-      }
-    });
-    resetToEmpty();
-  }catch(e){
-    console.error(e);alert("تعذر إلغاء الحجز");
-  }
-};
-
-$("editBtn").onclick=()=>{
-  if(!ticket)return;
-  editing=true;
-  $("name").value=ticket.name||"";
-  $("phone").value=ticket.phone||"";
-  $("note").value=ticket.note||"";
-  size=ticket.size||1;
-  [...cntGroup.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",+x.textContent===size));
-  $("ticketInfo").classList.add("hidden");
-  $("formWrap").classList.remove("hidden");
-  $("f").querySelector(".go").textContent="حفظ التعديل";
-};
-
-updateUI();
-if(ticket)listenAll();
-</script>
-</body></html>
+$("lf").addEventListener("submit",async e=>{e.preventDefault();$("lerr").textContent="";beep();
+try{await signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value)}catch(x){$("lerr").textContent="البريد أو كلمة المرور غير صحيحة"}});
+$("out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+if(unsub){unsub();unsub=null}
+if(!u){$("panel").classList.add("hidden");$("loginBox").classList.remove("hidden");return}
+try{const s=await getDoc(doc(db,"staff",u.uid));if(!s.exists()){const id=u.uid;await signOut(auth);$("lerr").textContent="هذا الحساب غير مصرح له. الـ UID الخاص بحسابك: "+id;return}
+const m=await getDoc(metaRef);if(!m.exists())await setDoc(metaRef,{last:0,waiting:0})}
+catch(x){console.error(x);await signOut(auth);$("lerr").textContent="تعذر التحقق من الحساب";return}
+$("loginBox").classList.add("hidden");$("panel").classList.remove("hidden");first=true;
+unsub=onSnapshot(query(collection(db,"queue"),orderBy("n")),snap=>{
+if(!first&&snap.docChanges().some(c=>c.type==="added"))beep();first=false;render(snap.docs)},x=>console.error(x))});
+function render(docs){const box=$("list");box.textContent="";
+const rows=docs.filter(d=>d.data().status!=="done");$("cnt").textContent="الموجودين: "+rows.length;
+if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent="ما فيه أحد في الطابور";box.appendChild(p);return}
+rows.forEach(d=>{const b=d.data(),r=document.createElement("div");r.className="rowq"+(b.status==="called"?" called":"");
+const n=document.createElement("div");n.className="nn";n.textContent=b.n;
+const m=document.createElement("div"),a=document.createElement("b");
+a.textContent=b.name+" · "+(b.size??"-");
+const sm=document.createElement("small"),tm=b.createdAt&&b.createdAt.toDate?b.createdAt.toDate().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"}):"";
+sm.textContent="0"+b.phone+(tm?" · "+tm:"")+(b.note?" · "+b.note:"");m.append(a,sm);
+if(b.status==="called"){const g=document.createElement("span");g.className="badge";g.textContent="تم النداء";m.appendChild(g)}
+const ac=document.createElement("div");ac.className="act";
+if(b.status==="waiting"){const c=document.createElement("button");c.className="mini p";c.type="button";c.textContent="نادِ";
+c.onclick=()=>updateDoc(d.ref,{status:"called",calledAt:serverTimestamp()}).catch(console.error);ac.appendChild(c)}
+const w=document.createElement("a");w.className="mini";w.textContent="واتساب";w.target="_blank";w.rel="noopener";
+w.href="https://wa.me/966"+encodeURIComponent(b.phone)+"?text="+encodeURIComponent("جا دورك في بسطة شوي، تفضل");ac.appendChild(w);
+const f=document.createElement("button");f.className="mini";f.type="button";f.textContent="تم";
+f.onclick=async()=>{const bt=writeBatch(db);bt.update(d.ref,{status:"done"});bt.update(metaRef,{waiting:increment(-1)});try{await bt.commit()}catch(x){console.error(x)}};
+ac.appendChild(f);r.append(n,m,ac);box.appendChild(r)})}
+let armed=false;
+$("reset").onclick=async()=>{const b=$("reset");if(!armed){armed=true;b.textContent="اضغط مرة ثانية للتأكيد";setTimeout(()=>{armed=false;b.textContent="يوم جديد (تفريغ)"},4000);return}
+armed=false;b.textContent="يوم جديد (تفريغ)";
+try{const all=await getDocs(collection(db,"queue"));for(let i=0;i<all.docs.length;i+=400){const bt=writeBatch(db);all.docs.slice(i,i+400).forEach(x=>bt.delete(x.ref));await bt.commit()}
+await setDoc(metaRef,{last:0,waiting:0})}catch(x){console.error(x)}};
+</script></body></html>
