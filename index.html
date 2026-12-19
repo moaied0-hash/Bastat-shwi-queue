@@ -148,10 +148,10 @@ textarea{height:78px;resize:vertical}
 
 <script type="module">
 import { db } from "./firebase-config.js";
-import { doc, collection, onSnapshot, query, orderBy, where, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { doc, collection, onSnapshot, query, orderBy, where, getDocs, runTransaction, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id),TK="bastat-ticket";
-let size=1,ticket=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
+let size=1,editing=false,ticket=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
 try{ticket=JSON.parse(localStorage.getItem(TK))}catch(e){}
 
 const cntGroup=$("cntGroup");
@@ -166,12 +166,14 @@ function resetToEmpty(){
   if(unsubQueue){unsubQueue();unsubQueue=null}
   if(unsubMeta){unsubMeta();unsubMeta=null}
   ticket=null;
+  editing=false;
   localStorage.removeItem(TK);
   $("bigCircle").className="big-circle empty";
   $("bigCircle").innerHTML=`<div class="empty-text">حياك لا يوجد قائمة انتظار</div>`;
   $("ticketInfo").classList.add("hidden");
   $("formWrap").classList.remove("hidden");
   $("f").reset();
+  $("f").querySelector(".go").textContent="حجز";
   size=1;
   [...cntGroup.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x.textContent==="1"));
 }
@@ -211,22 +213,33 @@ $("f").addEventListener("submit",async e=>{
   $("err").textContent="";$("f").querySelector(".go").disabled=true;
 
   try{
-    const metaRef=doc(db,"meta","queue");
-    const ref=doc(collection(db,"queue"));
-    let n;
-    await runTransaction(db,async tx=>{
-      const m=await tx.get(metaRef);
-      if(!m.exists())throw new Error("nometa");
-      const {last,waiting}=m.data();
-      n=last+1;
-      tx.update(metaRef,{last:n,waiting:waiting+1});
-      tx.set(ref,{n,name,phone,size,note,status:"waiting",createdAt:serverTimestamp()});
-    });
-    ticket={id:ref.id,n,name,size,phone,note,status:"waiting"};
-    localStorage.setItem(TK,JSON.stringify(ticket));
-    listenAll();
+    if(editing && ticket){
+      await updateDoc(doc(db,"queue",ticket.id),{name,phone,size,note});
+      ticket={...ticket,name,phone,size,note};
+      localStorage.setItem(TK,JSON.stringify(ticket));
+      editing=false;
+      $("f").querySelector(".go").textContent="حجز";
+      $("formWrap").classList.add("hidden");
+      $("ticketInfo").classList.remove("hidden");
+      updateUI();
+    }else{
+      const metaRef=doc(db,"meta","queue");
+      const ref=doc(collection(db,"queue"));
+      let n;
+      await runTransaction(db,async tx=>{
+        const m=await tx.get(metaRef);
+        if(!m.exists())throw new Error("nometa");
+        const {last,waiting}=m.data();
+        n=last+1;
+        tx.update(metaRef,{last:n,waiting:waiting+1});
+        tx.set(ref,{n,name,phone,size,note,status:"waiting",createdAt:serverTimestamp()});
+      });
+      ticket={id:ref.id,n,name,size,phone,note,status:"waiting"};
+      localStorage.setItem(TK,JSON.stringify(ticket));
+      listenAll();
+    }
   }catch(x){
-    console.error(x);$("err").textContent="تعذر الحجز، حاول مرة ثانية";
+    console.error(x);$("err").textContent="تعذر الحفظ، حاول مرة ثانية";
   }finally{$("f").querySelector(".go").disabled=false}
 });
 
@@ -305,6 +318,7 @@ $("cancelBtn").onclick=async()=>{
 
 $("editBtn").onclick=()=>{
   if(!ticket)return;
+  editing=true;
   $("name").value=ticket.name||"";
   $("phone").value=ticket.phone||"";
   $("note").value=ticket.note||"";
