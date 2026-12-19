@@ -151,7 +151,7 @@ import { db } from "./firebase-config.js";
 import { doc, collection, onSnapshot, query, orderBy, where, getDocs, runTransaction, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $=id=>document.getElementById(id),TK="bastat-ticket";
-let size=1,editing=false,ticket=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
+let size=1,editing=false,ticket=null,lastPos=null,unsubTicket=null,unsubQueue=null,unsubMeta=null;
 try{ticket=JSON.parse(localStorage.getItem(TK))}catch(e){}
 
 const cntGroup=$("cntGroup");
@@ -165,8 +165,7 @@ function resetToEmpty(){
   if(unsubTicket){unsubTicket();unsubTicket=null}
   if(unsubQueue){unsubQueue();unsubQueue=null}
   if(unsubMeta){unsubMeta();unsubMeta=null}
-  ticket=null;
-  editing=false;
+  ticket=null; editing=false; lastPos=null;
   localStorage.removeItem(TK);
   $("bigCircle").className="big-circle empty";
   $("bigCircle").innerHTML=`<div class="empty-text">حياك لا يوجد قائمة انتظار</div>`;
@@ -183,12 +182,13 @@ function updateUI(position){
     resetToEmpty();
     return;
   }
+  if(position!==undefined && position!==null) lastPos=position;
+  const displayNum = lastPos ?? "-";
+
   $("formWrap").classList.add("hidden");
   $("ticketInfo").classList.remove("hidden");
 
   const circle=$("bigCircle");
-  const displayNum = position ?? "-";
-
   if(ticket.status==="called"){
     circle.className="big-circle called";
     circle.innerHTML=`<div class="label">جا دورك!</div><div class="num">${ticket.n}</div>`;
@@ -219,9 +219,7 @@ $("f").addEventListener("submit",async e=>{
       localStorage.setItem(TK,JSON.stringify(ticket));
       editing=false;
       $("f").querySelector(".go").textContent="حجز";
-      $("formWrap").classList.add("hidden");
-      $("ticketInfo").classList.remove("hidden");
-      updateUI();
+      updateUI(lastPos); // نحافظ على آخر رقم
     }else{
       const metaRef=doc(db,"meta","queue");
       const ref=doc(collection(db,"queue"));
@@ -235,6 +233,7 @@ $("f").addEventListener("submit",async e=>{
         tx.set(ref,{n,name,phone,size,note,status:"waiting",createdAt:serverTimestamp()});
       });
       ticket={id:ref.id,n,name,size,phone,note,status:"waiting"};
+      lastPos=null;
       localStorage.setItem(TK,JSON.stringify(ticket));
       listenAll();
     }
@@ -257,6 +256,7 @@ $("recBtn").onclick=async()=>{
     }
     const found=active[active.length-1];
     ticket=found;
+    lastPos=null;
     localStorage.setItem(TK,JSON.stringify(ticket));
     $("recErr").textContent="";
     listenAll();
