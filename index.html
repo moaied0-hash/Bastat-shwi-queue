@@ -7,30 +7,73 @@
 :root{
   --bg:#0d0d0d;--ink:#8fb3c4;--ink-soft:#b6cdd8;--line:#4a6877;
   --panel:rgba(13,13,13,.82);--text:#f2f6f8;--err:#ff8a7a;
-  --purple:#c084fc;--green:#4ade80;--cyan:#00e5ff;
+  --purple:#c084fc;--green:#34d399;--cyan:#00e5ff;
+  --neon:#00e5ff;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{
   margin:0;min-height:100vh;font-family:Cairo,Tahoma,sans-serif;color:var(--text);
   background-color:#0d0d0d;
-  background-image:linear-gradient(rgba(143,179,196,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(143,179,196,.07) 2px,transparent 2px);
-  background-size:44px 44px;
+  /* صورة خلفية واجهة المحل */
+  background-image:url("assets/bg.jpg");
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
   display:flex;align-items:center;justify-content:center;padding:24px 14px;
 }
-.box{width:100%;max-width:430px;border:1px solid var(--ink);background:var(--panel);padding:16px;border-radius:16px}
-.logo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:6px 0}
-.logo img{width:clamp(75px,18vw,115px);height:auto;display:block}
-.ar{font-family:Lalezar,Cairo,sans-serif;color:var(--ink);font-size:clamp(22px,5vw,38px);line-height:1.1;text-align:right;margin:0}
-.en{font-family:"Baloo 2",Cairo,sans-serif;font-weight:800;color:var(--ink);font-size:clamp(15px,3.8vw,26px);line-height:1.1;text-align:left;direction:ltr;margin:0}
+body::before{
+  content:"";position:fixed;inset:0;
+  background:rgba(0,0,0,.62);
+  pointer-events:none;z-index:0;
+}
+.box{
+  position:relative;z-index:1;
+  width:100%;max-width:430px;border:1px solid var(--ink);
+  background:var(--panel);padding:0 0 16px;border-radius:16px;overflow:hidden;
+}
+
+/* الهيدر المستطيل بعرض الشاشة مثل لوحة المحل */
+.logo-bar{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:12px 14px;
+  background:linear-gradient(180deg,rgba(0,0,0,.92),rgba(10,15,20,.92));
+  border-bottom:2px solid var(--neon);
+  box-shadow:0 0 18px rgba(0,229,255,.25);
+}
+.logo-bar .ar{
+  font-family:Lalezar,Cairo,sans-serif;
+  color:var(--neon);
+  font-size:clamp(22px,5.2vw,34px);
+  line-height:1;text-align:right;margin:0;white-space:nowrap;
+  text-shadow:0 0 10px rgba(0,229,255,.7);
+}
+.logo-bar .en{
+  font-family:"Baloo 2",Cairo,sans-serif;
+  font-weight:800;
+  color:var(--neon);
+  font-size:clamp(16px,4vw,24px);
+  line-height:1;text-align:left;direction:ltr;margin:0;white-space:nowrap;
+  text-shadow:0 0 10px rgba(0,229,255,.7);
+}
+.logo-bar img{
+  width:clamp(70px,18vw,105px);height:auto;display:block;
+  filter:drop-shadow(0 0 8px rgba(0,229,255,.45));
+}
+
+.content{padding:14px 16px 0}
+
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 
 .big-circle-wrap{display:flex;justify-content:center;margin:14px 0}
 .big-circle{
   width:230px;height:230px;border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:16px;font-weight:700;
-  transition:.3s;
+  text-align:center;padding:16px;font-weight:700;transition:.3s;
 }
 .big-circle.empty{background:#eafff5;border:6px solid #34d399;color:#111;}
 .big-circle.waiting{background:#f7f1ff;border:6px solid var(--purple);color:#111;}
@@ -63,12 +106,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 }
 
 label,.lbl{display:block;font-weight:600;color:var(--ink-soft);margin:8px 0 4px}
-input,textarea{width:100%;font:inherit;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--ink);padding:10px;border-radius:6px}
+input,textarea{width:100%;font:inherit;font-weight:600;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--ink);padding:10px;border-radius:6px}
 textarea{height:78px;resize:vertical}
 .row{display:flex;gap:12px}.row>div{flex:1}
-.ph{display:flex;direction:ltr;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.ph{display:flex;direction:ltr;border:1px solid var(--ink);border-radius:6px;overflow:hidden;background:rgba(0,0,0,.35)}
 .ph b{padding:10px 8px;font-weight:600;background:rgba(143,179,196,.1)}
-.ph input{border:0;border-radius:0}
+.ph input{border:0;border-radius:0;background:transparent}
 .cnt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .cnt button{width:36px;height:36px;border:1px solid var(--ink);background:transparent;color:var(--text);font:inherit;font-weight:800;cursor:pointer;border-radius:6px}
 .cnt button[aria-pressed=true]{background:var(--ink);color:#0d1417}
@@ -80,12 +123,15 @@ textarea{height:78px;resize:vertical}
 @media(max-width:560px){.row{flex-direction:column}.big-circle{width:190px;height:190px}.big-circle .num{font-size:64px}}
 </style></head><body>
 <main class="box">
-<header class="logo">
-  <h1 class="ar">بسطة<br>شوي</h1>
+
+<!-- الهيدر المستطيل بعرض الشاشة -->
+<header class="logo-bar">
+  <h1 class="ar">بسطة شوي</h1>
   <img alt="شعار بسطة شوي" src="assets/man.png">
-  <p class="en">Bastat<br>Shwi</p>
+  <p class="en">Bastat Shwi</p>
 </header>
 
+<div class="content">
 <section id="clientView">
   <div class="big-circle-wrap" id="circleWrap">
     <div class="big-circle empty" id="bigCircle">
@@ -144,6 +190,7 @@ textarea{height:78px;resize:vertical}
     <p class="err" id="recErr"></p>
   </div>
 </section>
+</div>
 </main>
 
 <script type="module">
@@ -183,7 +230,7 @@ function updateUI(position){
     return;
   }
   if(position!==undefined && position!==null) lastPos=position;
-  const displayNum = lastPos ?? "-";
+  const displayNum = lastPos ?? ticket.n ?? "-";
 
   $("formWrap").classList.add("hidden");
   $("ticketInfo").classList.remove("hidden");
@@ -219,7 +266,7 @@ $("f").addEventListener("submit",async e=>{
       localStorage.setItem(TK,JSON.stringify(ticket));
       editing=false;
       $("f").querySelector(".go").textContent="حجز";
-      updateUI(lastPos); // نحافظ على آخر رقم
+      updateUI(lastPos);
     }else{
       const metaRef=doc(db,"meta","queue");
       const ref=doc(collection(db,"queue"));
